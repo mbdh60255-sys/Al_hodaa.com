@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Dictation Error Counter</title>
+  <style>
+    body {
+      background-color: #007BFF;
+      color: red;
+      font-family: Arial, sans-serif;
+      font-size: 35px;
+      text-align: center;
+    }
+    h1 { margin: 20px 0; }
+    .btn {
+      padding: 15px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 30px;
+      box-shadow: 4px 4px 8px rgba(0,0,0,0.3); /* 3D */
+    }
+    .btn:hover { transform: scale(1.05); }
+    .blue { background-color: #2196F3; color: white; }
+    .green { background-color: #4CAF50; color: white; }
+    .yellow { background-color: #FFEB3B; color: black; }
+    .brown { background-color: #8B4513; color: white; }
+    .red { background-color: #F44336; color: white; }
+    .section { display: none; }
+    .visible { display: block; }
+    input, select {
+      font-size: 30px;
+      padding: 10px;
+      margin: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 25px;
+      background: white;
+      color: black;
+    }
+    table, th, td { border: 2px solid black; }
+    th, td { padding: 10px; text-align: center; }
+    .success { background-color: lightgreen !important; }
+    .fail { background-color: #f88 !important; }
+    footer { margin-top: 40px; font-size: 28px; color: white; }
+  </style>
+</head>
+<body>
+
+  <h1>Dictation Error Counter</h1>
+
+  <!-- تسجيل البريد -->
+  <div id="emailSection" class="section visible">
+    <p>أدخل بريدك الإلكتروني للدخول:</p>
+    <input type="email" id="emailInput" placeholder="example@mail.com">
+    <button class="btn blue" onclick="saveEmail()">دخول</button>
+  </div>
+
+  <!-- الصفحة الرئيسية -->
+  <div id="mainSection" class="section">
+    <button class="btn blue" onclick="openSubMenu('طلاب المهرة')">طلاب المهرة</button>
+    <button class="btn blue" onclick="openSubMenu('طلاب المدرسة')">طلاب المدرسة</button>
+    <button class="btn blue" onclick="openSubMenu('مستوى تمهيدي')">مستوى تمهيدي</button>
+    <button class="btn blue" onclick="openSubMenu('مستوى أول')">مستوى أول</button>
+    <button class="btn blue" onclick="openSubMenu('مستوى ثاني')">مستوى ثاني</button>
+  </div>
+
+  <!-- القائمة الفرعية -->
+  <div id="subMenuSection" class="section">
+    <h2 id="groupTitle"></h2>
+    <button class="btn green" onclick="openPage('سرد الجزء')">سرد الجزء</button>
+    <button class="btn green" onclick="openPage('الاختبار الشهري')">الاختبار الشهري</button>
+    <button class="btn green" onclick="openPage('الاختبار الأسبوعي')">الاختبار الأسبوعي</button>
+    <button class="btn green" onclick="openPage('السرد الأسبوعي')">السرد الأسبوعي</button>
+    <button class="btn green" onclick="openPage('اختبار الخمسة أجزاء')">اختبار الخمسة أجزاء</button>
+    <button class="btn green" onclick="openPage('اليوم القرآني')">اليوم القرآني</button>
+    <button class="btn green" onclick="openPage('سرد غير محدد')">سرد غير محدد</button>
+    <br><br>
+    <button class="btn yellow" onclick="backToMain()">رجوع</button>
+  </div>
+
+  <!-- الصفحة الداخلية -->
+  <div id="pageSection" class="section">
+    <h2 id="pageTitle"></h2>
+
+    <h3>إضافة طالب</h3>
+    <input type="text" id="studentName" placeholder="اسم الطالب">
+    <input type="text" id="subject" placeholder="المقرر">
+    <input type="text" id="from" placeholder="من">
+    <input type="text" id="to" placeholder="إلى">
+    <br>
+
+    <h3>الدرجة النهائية</h3>
+    <input type="number" id="finalScore" placeholder="أدخل الدرجة (مثال: 100)">
+    <h3>مربع الخصومات/الإضافات</h3>
+    <input type="text" id="calculationBox" placeholder="تجميع" readonly>
+    <br>
+
+    <!-- الأزرار -->
+    <div>
+      <button class="btn green" onclick="addValue(1)">+1</button>
+      <button class="btn green" onclick="addValue(2)">+2</button>
+      <button class="btn green" onclick="addValue(5)">+5</button>
+      <button class="btn green" onclick="addValue(10)">+10</button>
+      <br>
+      <button class="btn green" onclick="addPercent(1)">+1%</button>
+      <button class="btn green" onclick="addPercent(2)">+2%</button>
+      <button class="btn green" onclick="addPercent(5)">+5%</button>
+      <button class="btn green" onclick="addPercent(10)">+10%</button>
+    </div>
+    <br>
+    <button class="btn blue" onclick="calculateFinal()">جمع</button>
+    <h3>الدرجة المحصلة: <span id="calculatedScore"></span></h3>
+    <br>
+
+    <button class="btn blue" onclick="addStudent()">إضافة طالب</button>
+    <br><br>
+
+    <!-- شريط البحث -->
+    <input type="text" id="searchBox" placeholder="🔎 ابحث بالاسم أو المقرر أو الدرجة" onkeyup="searchTable()">
+
+    <table id="studentsTable">
+      <thead>
+        <tr>
+          <th>اسم الطالب</th>
+          <th>المقرر</th>
+          <th>من</th>
+          <th>إلى</th>
+          <th>الدرجة</th>
+          <th>النتيجة</th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <br>
+    <button class="btn yellow" onclick="backToSubMenu()">رجوع</button>
+  </div>
+
+  <footer>
+    تصميم/علي الحنشي <br>
+    ☎ +967784493479
+  </footer>
+
+  <script>
+    // ====== البريد ======
+    function saveEmail() {
+      const email = document.getElementById("emailInput").value;
+      if (email) {
+        localStorage.setItem("userEmail", email);
+        document.getElementById("emailSection").classList.remove("visible");
+        document.getElementById("mainSection").classList.add("visible");
+      } else {
+        alert("الرجاء إدخال بريد صحيح");
+      }
+    }
+    window.onload = () => {
+      if (localStorage.getItem("userEmail")) {
+        document.getElementById("emailSection").classList.remove("visible");
+        document.getElementById("mainSection").classList.add("visible");
+      }
+      loadTable();
+    };
+
+    // ====== التنقل ======
+    function openSubMenu(group) {
+      document.getElementById("mainSection").classList.remove("visible");
+      document.getElementById("subMenuSection").classList.add("visible");
+      document.getElementById("groupTitle").innerText = group;
+    }
+    function backToMain() {
+      document.getElementById("subMenuSection").classList.remove("visible");
+      document.getElementById("mainSection").classList.add("visible");
+    }
+    function openPage(page) {
+      document.getElementById("subMenuSection").classList.remove("visible");
+      document.getElementById("pageSection").classList.add("visible");
+      document.getElementById("pageTitle").innerText = page;
+    }
+    function backToSubMenu() {
+      document.getElementById("pageSection").classList.remove("visible");
+      document.getElementById("subMenuSection").classList.add("visible");
+    }
+
+    // ====== الخصومات / الإضافات ======
+    let adjustments = [];
+    function addValue(val) {
+      adjustments.push(val);
+      document.getElementById("calculationBox").value = adjustments.join(" + ");
+    }
+    function addPercent(percent) {
+      adjustments.push(percent + "%");
+      document.getElementById("calculationBox").value = adjustments.join(" + ");
+    }
+    function calculateFinal() {
+      let base = parseFloat(document.getElementById("finalScore").value);
+      if (isNaN(base)) { alert("أدخل الدرجة النهائية أولاً"); return; }
+
+      let result = base;
+      adjustments.forEach(item => {
+        if (typeof item === "number") {
+          result -= item;
+        } else if (typeof item === "string" && item.includes("%")) {
+          let p = parseFloat(item.replace("%",""));
+          result -= (base * p / 100);
+        }
+      });
+
+      document.getElementById("calculatedScore").innerText = result.toFixed(2);
+    }
+
+    // ====== الطلاب ======
+    function addStudent() {
+      const name = document.getElementById("studentName").value;
+      const subject = document.getElementById("subject").value;
+      const from = document.getElementById("from").value;
+      const to = document.getElementById("to").value;
+      const score = document.getElementById("calculatedScore").innerText || document.getElementById("finalScore").value;
+
+      const tableBody = document.querySelector("#studentsTable tbody");
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${subject}</td>
+        <td>${from}</td>
+        <td>${to}</td>
+        <td>${score}</td>
+        <td>
+          <button class="btn green" onclick="markPass(this)">ناجح</button>
+          <button class="btn brown" onclick="markFail(this)">إعادة</button>
+        </td>
+        <td><button class="btn red" onclick="deleteRow(this)">🗑</button></td>
+      `;
+      tableBody.appendChild(row);
+      saveTable();
+    }
+
+    function markPass(btn) {
+      const row = btn.closest("tr");
+      row.classList.add("success");
+      row.classList.remove("fail");
+      saveTable();
+    }
+    function markFail(btn) {
+      const row = btn.closest("tr");
+      row.classList.add("fail");
+      row.classList.remove("success");
+      saveTable();
+    }
+    function deleteRow(btn) {
+      btn.closest("tr").remove();
+      saveTable();
+    }
+
+    // ====== حفظ واسترجاع ======
+    function saveTable() {
+      const rows = [];
+      document.querySelectorAll("#studentsTable tbody tr").forEach(tr => {
+        const cells = tr.querySelectorAll("td");
+        rows.push({
+          name: cells[0].innerText,
+          subject: cells[1].innerText,
+          from: cells[2].innerText,
+          to: cells[3].innerText,
+          score: cells[4].innerText,
+          status: tr.classList.contains("success") ? "success" :
+                  tr.classList.contains("fail") ? "fail" : ""
+        });
+      });
+      localStorage.setItem("students", JSON.stringify(rows));
+    }
+
+    function loadTable() {
+      const data = JSON.parse(localStorage.getItem("students") || "[]");
+      const tableBody = document.querySelector("#studentsTable tbody");
+      tableBody.innerHTML = "";
+      data.forEach(rowData => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${rowData.name}</td>
+          <td>${rowData.subject}</td>
+          <td>${rowData.from}</td>
+          <td>${rowData.to}</td>
+          <td>${rowData.score}</td>
+          <td>
+            <button class="btn green" onclick="markPass(this)">ناجح</button>
+            <button class="btn brown" onclick="markFail(this)">إعادة</button>
+          </td>
+          <td><button class="btn red" onclick="deleteRow(this)">🗑</button></td>
+        `;
+        if (rowData.status === "success") row.classList.add("success");
+        if (rowData.status === "fail") row.classList.add("fail");
+        tableBody.appendChild(row);
+      });
+    }
+
+    // ====== البحث ======
+    function searchTable() {
+      const filter = document.getElementById("searchBox").value.toLowerCase();
+      document.querySelectorAll("#studentsTable tbody tr").forEach(tr => {
+        const text = tr.innerText.toLowerCase();
+        tr.style.display = text.includes(filter) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+  </html>
